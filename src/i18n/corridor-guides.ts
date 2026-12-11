@@ -57,9 +57,15 @@ function visit(
       },
     };
     const note = notes[locale];
+    const englishLocation = title.includes(area) ? title : `${title}, ${area}`;
+    const location = {
+      es: `${localName}, ${area}, Falcón, Venezuela`,
+      en: `${englishLocation}, Falcón, Venezuela`,
+      zh: `委内瑞拉法尔孔州，${names[area]}，${title}`,
+    }[locale];
     return {
       title, intro, advice: note.advice, heritage, access, observation, camera, question, answer,
-      location: locale === "zh" ? `委内瑞拉法尔孔州，${names[area]}，${title}` : `${localName}, ${area}, Falcón, Venezuela`,
+      location,
       steps: [access, observation, note.last],
       faq: note.faq,
     };

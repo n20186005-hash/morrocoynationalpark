@@ -134,6 +134,11 @@ function ExploreGuides() {
     <section id="explore" className="section">
       <h2 className="section-title">{nearbyLabels[locale].nearby}</h2>
       <div className="section-divider" />
+      <p className="section-subtitle">
+        <Link className="hero-cta" href={`/${locale}/nearby`}>
+          {{ es: "Ver todos los lugares cercanos", en: "Browse all nearby places", zh: "查看全部周边景点" }[locale]}
+        </Link>
+      </p>
       <div className="transport-grid">
         {originalGuides.map(({ slug, copy }) => (
           <article className="transport-card" key={slug}>
