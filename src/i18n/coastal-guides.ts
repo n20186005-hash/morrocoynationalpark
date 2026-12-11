@@ -58,6 +58,27 @@ function coastalGuide(
   };
 }
 
+export const localShoreCare: Partial<Record<string, NonNullable<CoastalGuide["management"]>>> = {
+  "playa-boca-de-aroa": {
+    name: "Municipio José Laurencio Silva",
+    source: "https://lamananadigital.com/alcaldia-reactivo-servicio-de-recoleccion-de-basura-en-boca-de-aroa/",
+    text: {
+      es: "Boca de Aroa está en el municipio José Laurencio Silva, cuya alcaldía presta el servicio de aseo urbano. El comité turístico comunal también ha organizado jornadas de limpieza de la orilla.",
+      en: "Boca de Aroa is in José Laurencio Silva municipality, which provides local waste collection. The community tourism committee has also organised shoreline clean-ups.",
+      zh: "博卡德阿罗阿位于何塞·劳伦西奥·席尔瓦市，市政府负责当地垃圾清运。社区旅游委员会也组织过海滩清洁活动。",
+    },
+  },
+  "playa-los-cocos": {
+    name: "Municipio Monseñor Iturriza",
+    source: "https://elmuseoiturricensedechichiriviche.blogspot.com/p/blog-page_82.html",
+    text: {
+      es: "Los Cocos es una playa continental de Chichiriviche, en el municipio Monseñor Iturriza. La galería local documenta el litoral y sus accesos; consulta en la localidad los avisos de uso de la playa.",
+      en: "Los Cocos is a mainland beach in Chichiriviche, within Monseñor Iturriza municipality. The local gallery documents its coastline and approaches. Check for any beach notices in town.",
+      zh: "洛斯科科斯是蒙塞尼奥尔伊图里萨市奇奇里维切的大陆海滩。当地影像档案记录了海岸与入口，使用安排可查看现场公告。",
+    },
+  },
+};
+
 export const coastalGuides = [
   coastalGuide("cayo-azul", "Cayo Azul Morrocoy", "Tucacas", "boat", "morrocoy",
     [["INPARQUES", morrocoySource], ["INPARQUES (PDF)", beachInventory]],
