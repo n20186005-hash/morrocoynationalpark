@@ -62,8 +62,9 @@ export default async function GuidePage(props: Props) {
   const localCopy = "heritage" in copy ? copy : undefined;
   const isRockArtCave = guide.slug === "cueva-del-indio";
   const inCuare = coastal?.protection === "cuare";
-  const management = isRockArtCave ? extra.cave : inCuare ? cuareManagement[locale] : coastal && !coastal.protection ? undefined : parkManagement[locale];
-  const managementSource = inCuare || isRockArtCave ? cuareSource : guide.sources[0][1];
+  const management = coastal?.management?.text[locale] ?? (isRockArtCave ? extra.cave : inCuare ? cuareManagement[locale] : coastal && !coastal.protection ? undefined : parkManagement[locale]);
+  const managementSource = coastal?.management?.source ?? (inCuare || isRockArtCave ? cuareSource : guide.sources[0][1]);
+  const managementName = coastal?.management?.name ?? "INPARQUES";
   const reviewMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(guide.mapQuery)}`;
   const pin = placePins[guide.slug];
   const map = pin ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pin)}` : reviewMap;
@@ -76,6 +77,9 @@ export default async function GuidePage(props: Props) {
   const heritage = localCopy?.heritage ?? (legacySlug && discovery[legacySlug]?.[locale]);
   const rating = ratings[guide.slug];
   const photo = photos[guide.slug];
+  const checkedDate = rating?.checkedAt && new Intl.DateTimeFormat(locale, {
+    dateStyle: "long", timeZone: "UTC",
+  }).format(new Date(rating.checkedAt));
 
   return (
     <main className="attraction-guide">
@@ -115,12 +119,12 @@ export default async function GuidePage(props: Props) {
       </header>
       <div className="section guide-body">
         {photo && (
-          <p className="guide-credit"><a href={photo.source}>{photo.credit} / Wikimedia Commons</a></p>
+          <p className="guide-credit"><a href={photo.source}>{photo.credit}{photo.collection === undefined ? " / Wikimedia Commons" : photo.collection && ` / ${photo.collection}`}</a></p>
         )}
         {management && (
           <section>
-            <h2>{labels.about}</h2>
-            <p>{management} <a href={managementSource}>INPARQUES</a></p>
+            <h2>{coastal?.management ? details.management : labels.about}</h2>
+            <p>{management} <a href={managementSource}>{managementName}</a></p>
           </section>
         )}
         <section>
@@ -144,7 +148,7 @@ export default async function GuidePage(props: Props) {
               <tr><th scope="row">{profile.type}</th><td>{plan.type}</td></tr>
               <tr><th scope="row">{profile.base}</th><td>{plan.baseName}</td></tr>
               <tr><th scope="row">{labels.access}</th><td>{copy.access}</td></tr>
-              {management && <tr><th scope="row">{profile.operator}</th><td><a href={managementSource}>INPARQUES</a></td></tr>}
+              {management && <tr><th scope="row">{coastal?.management ? details.management : profile.operator}</th><td><a href={managementSource}>{managementName}</a></td></tr>}
             </tbody>
           </table>
         </section>
@@ -199,8 +203,8 @@ export default async function GuidePage(props: Props) {
           {rating ? (
             <p>
               <strong>{rating.score.toLocaleString(locale)} / 5 · {rating.count} {details.count}</strong>
-              {" · "}<a href={rating.source}>Google Travel</a>
-              {" · "}{details.checked}
+              {" · "}<a href={rating.source}>{rating.sourceName ?? "Google Travel"}</a>
+              {" · "}{checkedDate ?? details.checked}
             </p>
           ) : <p>{details.lookup}</p>}
           <a href={reviewMap}>{details.viewReviews}</a>

@@ -6,9 +6,15 @@ import { nearbyLabels } from "@/i18n/nearby-guides";
 import { ui } from "@/i18n/ui";
 
 const descriptions = {
-  en: "Explore cays, beaches and boat departure points around Morrocoy National Park, from Tucacas to Chichiriviche.",
-  es: "Explora los cayos, las playas y los puntos de embarque del Parque Nacional Morrocoy, desde Tucacas hasta Chichiriviche.",
-  zh: "从图卡卡斯到奇奇里维切，浏览莫罗科伊国家公园的岛屿、海滩与乘船点。",
+  en: "Explore the cays of Morrocoy and the coastal stops from Chichiriviche through Boca de Tocuyo to San Juan de los Cayos.",
+  es: "Explora los cayos de Morrocoy y las paradas de la costa entre Chichiriviche, Boca de Tocuyo y San Juan de los Cayos.",
+  zh: "浏览莫罗科伊国家公园的岛屿，以及奇奇里维切、博卡德尔托库约至圣胡安德洛斯卡约斯沿线的海滩、湿地和古迹。",
+};
+
+const counts = {
+  es: (count: number) => `${count} guías de lugares`,
+  en: (count: number) => `${count} place guides`,
+  zh: (count: number) => `共 ${count} 篇景点专页`,
 };
 
 const languageNames = { en: "English", es: "Español", zh: "中文" };
@@ -67,7 +73,7 @@ export default async function NearbyPage({ params }: Props) {
       </nav>
       <section className="section">
         <h1 className="section-title">{nearbyLabels[locale].nearby}</h1>
-        <p className="section-subtitle">{descriptions[locale]}</p>
+        <p className="section-subtitle">{descriptions[locale]} · {counts[locale](guides.length)}</p>
         <div className="section-divider" />
         <div className="transport-grid">
           {guides.map(({ slug, copy }) => (

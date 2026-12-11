@@ -1,3 +1,4 @@
+import { corridorGuides } from "./corridor-guides";
 import { coastalGuides } from "./coastal-guides";
 import { nearbyGuides } from "./nearby-guides";
 
@@ -207,7 +208,7 @@ export const originalGuides = [
   ...nearbyGuides,
 ];
 
-export const guides = [...originalGuides, ...coastalGuides];
+export const guides = [...originalGuides, ...coastalGuides, ...corridorGuides];
 
 export const parkManagement = {
   es: "El Instituto Nacional de Parques (INPARQUES) gestiona el Parque Nacional Morrocoy. Consulta sus avisos para conocer las condiciones de acceso a las áreas protegidas.",

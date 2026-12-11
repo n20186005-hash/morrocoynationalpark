@@ -18,7 +18,9 @@ type CoastalCopy = {
 export type CoastalGuide = {
   slug: string;
   mapQuery: string;
-  area: "Tucacas" | "Chichiriviche";
+  area: "Tucacas" | "Chichiriviche" | "Boca de Tocuyo" | "Tocuyo de la Costa" | "San Juan de los Cayos" | "Boca de Mangle";
+  kind?: "square" | "church" | "venue" | "wetland" | "landscape";
+  management?: { name: string; source: string; text: Record<Locale, string> };
   access: "boat" | "road";
   protection?: "morrocoy" | "cuare";
   sources: [string, string][];
@@ -38,7 +40,7 @@ type Content = [
 ];
 
 function coastalGuide(
-  slug: string, name: string, area: CoastalGuide["area"], access: CoastalGuide["access"],
+  slug: string, name: string, area: "Tucacas" | "Chichiriviche", access: CoastalGuide["access"],
   protection: CoastalGuide["protection"], sources: CoastalGuide["sources"],
   es: Content, en: Content, zh: Content,
 ): CoastalGuide {
@@ -187,30 +189,43 @@ export const cuareManagement = {
 export function coastalPlanning(guide: CoastalGuide, locale: Locale) {
   const byBoat = guide.access === "boat";
   const name = guide.area;
-  const zhName = guide.area === "Tucacas" ? "图卡卡斯" : "奇奇里维切";
+  const zhName = {
+    Tucacas: "图卡卡斯", Chichiriviche: "奇奇里维切", "Boca de Tocuyo": "博卡德尔托库约",
+    "Tocuyo de la Costa": "托库约德拉科斯塔", "San Juan de los Cayos": "圣胡安德洛斯卡约斯", "Boca de Mangle": "博卡德曼格莱",
+  }[name];
+  const kind = guide.kind;
+  const byFoot = kind === "square" || kind === "church" || kind === "venue";
+  const observation = kind === "wetland" || kind === "landscape";
+  const categories = {
+    square: ["Plaza pública", "Public square", "公共广场"],
+    church: ["Templo", "Church", "教堂"],
+    venue: ["Recinto cultural", "Cultural venue", "文化场馆"],
+    wetland: ["Humedal", "Wetland", "湿地"],
+    landscape: ["Mirada al paisaje", "Landscape viewing", "地貌观察"],
+  };
   return {
     es: {
       baseName: name,
-      type: byBoat ? "Salida en lancha" : "Playa continental",
-      hours: byBoat ? "Pregunta al operador por la primera salida y acuerda la última recogida antes de embarcar." : "La visita a pie es más sencilla con luz de día. Revisa los avisos en el acceso.",
-      fees: byBoat ? "Solicita el precio completo de ida y vuelta y pregunta si se cobra por persona o por lancha." : "Consulta en el acceso si el estacionamiento o los servicios tienen cobro separado.",
-      rules: byBoat ? "Lleva agua y protección solar. Mantén libre la zona de embarque y regresa con tus residuos." : "Usa el acceso habilitado, mantente fuera de la desembocadura y deja libre el paso al bajar a la playa.",
+      type: kind ? categories[kind][0] : byBoat ? "Salida en lancha" : "Playa continental",
+      hours: byFoot ? "Visita el exterior con luz de día. Si planeas entrar, consulta la programación local." : byBoat ? "Pregunta al operador por la primera salida y acuerda la última recogida antes de embarcar." : "La visita a pie es más sencilla con luz de día. Revisa los avisos en el acceso.",
+      fees: observation ? "Consulta las condiciones del punto de observación antes de desplazarte." : byFoot ? "El paseo exterior se puede hacer por separado. Consulta las condiciones de cualquier visita interior o evento." : byBoat ? "Solicita el precio completo de ida y vuelta y pregunta si se cobra por persona o por lancha." : "Consulta en el acceso si el estacionamiento o los servicios tienen cobro separado.",
+      rules: observation ? "Observa desde accesos públicos y mantente en terreno firme." : byFoot ? "Mantén libres las entradas y respeta las actividades que se estén realizando." : byBoat ? "Lleva agua y protección solar. Mantén libre la zona de embarque y regresa con tus residuos." : "Usa el acceso habilitado, mantente fuera de la desembocadura y deja libre el paso al bajar a la playa.",
       stay: byBoat ? `Para salir temprano, busca alojamiento en ${name} cerca del embarcadero acordado.` : "Elige alojamiento en la costa continental si vas a enlazar varias paradas por carretera.",
     },
     en: {
       baseName: name,
-      type: byBoat ? "Boat trip" : "Mainland beach",
-      hours: byBoat ? "Ask the operator about the first departure and agree the last pickup before boarding." : "Daylight makes the approach on foot easier. Follow notices posted at the entrance.",
-      fees: byBoat ? "Request a round-trip quote and check whether it is per person or per boat." : "Ask at the entrance whether parking or services carry a separate charge.",
-      rules: byBoat ? "Bring water and sun protection, keep boarding areas clear and take your rubbish back." : "Use the open entrance, stay out of river mouths and leave the path down to the beach clear.",
+      type: kind ? categories[kind][1] : byBoat ? "Boat trip" : "Mainland beach",
+      hours: byFoot ? "Visit the exterior in daylight. Check the local schedule if you plan to go inside." : byBoat ? "Ask the operator about the first departure and agree the last pickup before boarding." : "Daylight makes the approach on foot easier. Follow notices posted at the entrance.",
+      fees: observation ? "Check the conditions at your viewing point before setting out." : byFoot ? "You can visit the exterior on its own. Check any conditions for indoor visits or events." : byBoat ? "Request a round-trip quote and check whether it is per person or per boat." : "Ask at the entrance whether parking or services carry a separate charge.",
+      rules: observation ? "Stay on firm ground on the public approach." : byFoot ? "Keep entrances clear and give scheduled activities room." : byBoat ? "Bring water and sun protection, keep boarding areas clear and take your rubbish back." : "Use the open entrance, stay out of river mouths and leave the path down to the beach clear.",
       stay: byBoat ? `For an early start, look for accommodation in ${name} near your agreed dock.` : "Choose accommodation on the mainland if you plan to link several stops by road.",
     },
     zh: {
       baseName: zhName,
-      type: byBoat ? "乘船游览" : "大陆海滩",
-      hours: byBoat ? "向船家查当天首班船，登船前约定最晚接船时间。" : "白天更容易沿步行通道抵达。通行情况请看入口公告。",
-      fees: byBoat ? "问清往返总价，以及按人还是按船收费。" : "在入口询问停车与现场服务是否另外收费。",
-      rules: byBoat ? "携带饮水与防晒用品，为上下船留出空间，离开时带走垃圾。" : "使用开放入口，远离入海口，不占用下滩通道。",
+      type: kind ? categories[kind][2] : byBoat ? "乘船游览" : "大陆海滩",
+      hours: byFoot ? "白天适合参观外部。若要进入室内，先查看当地安排。" : byBoat ? "向船家查当天首班船，登船前约定最晚接船时间。" : "白天更容易沿步行通道抵达。通行情况请看入口公告。",
+      fees: observation ? "出发前先查询观察点的进入条件。" : byFoot ? "可单独游览外部空间。入内参观或参加活动，请查看对应安排。" : byBoat ? "问清往返总价，以及按人还是按船收费。" : "在入口询问停车与现场服务是否另外收费。",
+      rules: observation ? "从公共通道观察，留在稳固地面。" : byFoot ? "为出入口留出通道，避开正在进行的活动。" : byBoat ? "携带饮水与防晒用品，为上下船留出空间，离开时带走垃圾。" : "使用开放入口，远离入海口，不占用下滩通道。",
       stay: byBoat ? `打算搭早船时，优先找${zhName}约定码头附近的住宿。` : "若计划串联几处陆路景点，可住在大陆海岸一带。",
     },
   }[locale];
