@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { guideLabels, guides, languages, parkManagement, siteUrl } from "@/i18n/guides";
+import { guideLabels, guides, languages, originalGuides, parkManagement, siteUrl } from "@/i18n/guides";
 
 import { photos, placePins, ratings, visitDetails, visitLabels } from "@/i18n/guide-visits";
 
 import { bridgeSource, discovery, fareSource, planning, profileLabels, profiles, reportedFare } from "@/i18n/guide-profile";
 import { sourceLabels, ui } from "@/i18n/ui";
+import { coastalPlanning, cuareManagement, cuareSource } from "@/i18n/coastal-guides";
 import { nearbyLabels } from "@/i18n/nearby-guides";
 
 type Locale = (typeof languages)[number];
@@ -53,17 +54,26 @@ export default async function GuidePage(props: Props) {
   const labels = guideLabels[locale];
   const details = visitLabels[locale];
   const extra = nearbyLabels[locale];
-  const [transport, hours] = visitDetails[guide.slug]?.[locale] ?? [copy.access, extra.hours];
+  const coastal = "area" in guide ? guide : undefined;
+  const legacySlug = "area" in guide ? undefined : guide.slug;
+  const coastalCopy = coastal?.copy[locale];
+  const coastalPlan = coastal && coastalPlanning(coastal, locale);
+  const [transport, hours] = visitDetails[guide.slug]?.[locale] ?? [copy.access, coastalPlan?.hours ?? extra.hours];
   const localCopy = "heritage" in copy ? copy : undefined;
-  const management = guide.slug === "cueva-del-indio" ? extra.cave : parkManagement[locale];
+  const isRockArtCave = guide.slug === "cueva-del-indio";
+  const inCuare = coastal?.protection === "cuare";
+  const management = isRockArtCave ? extra.cave : inCuare ? cuareManagement[locale] : coastal && !coastal.protection ? undefined : parkManagement[locale];
+  const managementSource = inCuare || isRockArtCave ? cuareSource : guide.sources[0][1];
   const reviewMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(guide.mapQuery)}`;
   const pin = placePins[guide.slug];
   const map = pin ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pin)}` : reviewMap;
   const profile = profileLabels[locale];
-  const [tagline, features, rules, photoTip] = profiles[guide.slug].text[locale];
-  const plan = planning(guide.slug, locale);
-  const fare = reportedFare(guide.slug, locale);
-  const heritage = localCopy?.heritage ?? discovery[guide.slug]?.[locale];
+  const [tagline, features, rules, photoTip] = legacySlug ? profiles[legacySlug].text[locale] : [
+    copy.intro, localCopy?.observation, coastalPlan?.rules, localCopy?.camera,
+  ];
+  const plan = legacySlug ? planning(legacySlug, locale) : coastalPlan!;
+  const fare = legacySlug && reportedFare(legacySlug, locale);
+  const heritage = localCopy?.heritage ?? (legacySlug && discovery[legacySlug]?.[locale]);
   const rating = ratings[guide.slug];
   const photo = photos[guide.slug];
 
@@ -107,6 +117,12 @@ export default async function GuidePage(props: Props) {
         {photo && (
           <p className="guide-credit"><a href={photo.source}>{photo.credit} / Wikimedia Commons</a></p>
         )}
+        {management && (
+          <section>
+            <h2>{labels.about}</h2>
+            <p>{management} <a href={managementSource}>INPARQUES</a></p>
+          </section>
+        )}
         <section>
           <h2>{profile.overview}</h2>
           <p className="about-text">{copy.intro}</p>
@@ -117,12 +133,8 @@ export default async function GuidePage(props: Props) {
         </section>
         <section>
           <h2>{profile.features}</h2>
-          <p>{features}</p>
+          {legacySlug && <p>{features}</p>}
           {localCopy && <p>{localCopy.observation}</p>}
-        </section>
-        <section>
-          <h2>{labels.about}</h2>
-          <p>{management}</p>
         </section>
         <section>
           <h2>{labels.facts}</h2>
@@ -132,7 +144,7 @@ export default async function GuidePage(props: Props) {
               <tr><th scope="row">{profile.type}</th><td>{plan.type}</td></tr>
               <tr><th scope="row">{profile.base}</th><td>{plan.baseName}</td></tr>
               <tr><th scope="row">{labels.access}</th><td>{copy.access}</td></tr>
-              <tr><th scope="row">{profile.operator}</th><td><a href={guide.sources[0][1]}>INPARQUES</a></td></tr>
+              {management && <tr><th scope="row">{profile.operator}</th><td><a href={managementSource}>INPARQUES</a></td></tr>}
             </tbody>
           </table>
         </section>
@@ -162,9 +174,17 @@ export default async function GuidePage(props: Props) {
         <section>
           <h2>{profile.rules}</h2>
           <p>{rules} {guide.slug === "tucacas-beaches" && <a href={bridgeSource}>Prensa Punto Fijo</a>}</p>
-          <h3>{labels.faq}</h3>
+        </section>
+        <section>
+          <h2>{labels.faq}</h2>
           <p><strong>{copy.question}</strong></p>
           <p>{copy.answer}</p>
+          {coastalCopy?.faq.map(([question, answer]) => (
+            <div key={question}>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))}
         </section>
         <section>
           <h2>{extra.photo}</h2>
@@ -192,7 +212,8 @@ export default async function GuidePage(props: Props) {
         </section>
         <section>
           <h2>{profile.more}</h2>
-          <ul className="guide-nearby">{guides.filter(({ slug }) => slug !== guide.slug).map(({ slug, copy }) => (
+          <p><Link href={`/${locale}/nearby`}>{extra.nearby}</Link></p>
+          <ul className="guide-nearby">{originalGuides.filter(({ slug }) => slug !== guide.slug).map(({ slug, copy }) => (
             <li key={slug}><Link className="transport-card" href={`/${locale}/explore/${slug}`}>{copy[locale].title}</Link></li>
           ))}</ul>
         </section>

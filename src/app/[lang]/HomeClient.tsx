@@ -5,7 +5,7 @@ import { LangProvider, useLang } from "@/components/LangProvider";
 import Link from "next/link";
 import { ui } from "@/i18n/ui";
 import { nearbyLabels } from "@/i18n/nearby-guides";
-import { guides } from "@/i18n/guides";
+import { originalGuides } from "@/i18n/guides";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const MAPS_URL = "https://maps.app.goo.gl/f2iQdFCmohQUGbZLA";
@@ -135,7 +135,7 @@ function ExploreGuides() {
       <h2 className="section-title">{nearbyLabels[locale].nearby}</h2>
       <div className="section-divider" />
       <div className="transport-grid">
-        {guides.map(({ slug, copy }) => (
+        {originalGuides.map(({ slug, copy }) => (
           <article className="transport-card" key={slug}>
             <h3 className="transport-title">
               <Link href={`/${locale}/explore/${slug}`}>{copy[locale].title}</Link>
