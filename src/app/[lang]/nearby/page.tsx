@@ -73,7 +73,7 @@ export default async function NearbyPage({ params }: Props) {
           {guides.map(({ slug, copy }) => (
             <article className="transport-card" key={slug}>
               <h2 className="transport-title">
-                <Link href={`/${locale}/explore/${slug}`}>{copy[locale].title}</Link>
+                <a href={`/${locale}/explore/${slug}`}>{copy[locale].title}</a>
               </h2>
               <p className="transport-content">{copy[locale].intro}</p>
             </article>
