@@ -5,7 +5,7 @@ import { guides, languages, siteUrl } from '@/i18n/guides';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteUrl;
-  const routes = ['', '/privacy', '/terms', '/cookies', ...guides.map(({ slug }) => `/explore/${slug}`)];
+  const routes = ['', '/nearby', '/privacy', '/terms', '/cookies', ...guides.map(({ slug }) => `/explore/${slug}`)];
 
   const sitemapEntries = routes.flatMap((route) => {
     return languages.map((lang) => ({

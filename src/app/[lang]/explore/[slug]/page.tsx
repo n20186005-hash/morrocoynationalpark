@@ -72,7 +72,7 @@ export default async function GuidePage(props: Props) {
       <nav className="site-nav scrolled guide-nav" aria-label={labels.home}>
         <Link className="guide-brand" href={`/${locale}`}>{ui[locale].park}</Link>
         <div className="guide-nav-actions">
-          <Link href={`/${locale}#explore`}>{extra.nearby}</Link>
+          <Link href={`/${locale}/nearby`}>{extra.nearby}</Link>
           <div className="lang-switcher">
             {languages.map((lang) => (
               <Link key={lang} className={`lang-btn${lang === locale ? " active" : ""}`}
