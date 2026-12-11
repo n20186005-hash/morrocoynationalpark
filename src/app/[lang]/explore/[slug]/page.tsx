@@ -9,6 +9,7 @@ import { photos, placePins, ratings, visitDetails, visitLabels } from "@/i18n/gu
 import { bridgeSource, discovery, fareSource, planning, profileLabels, profiles, reportedFare } from "@/i18n/guide-profile";
 import { sourceLabels, ui } from "@/i18n/ui";
 import { coastalPlanning, cuareManagement, cuareSource, localShoreCare } from "@/i18n/coastal-guides";
+import { extraVisitQuestions, visitPlanLabels, visitPlans } from "@/i18n/visit-plans";
 import { outingDetails } from "@/i18n/outing-details";
 import { outingPhotos, preciseMapQueries } from "@/i18n/outing-media";
 import { nearbyLabels } from "@/i18n/nearby-guides";
@@ -82,6 +83,18 @@ export default async function GuidePage(props: Props) {
   const photo = photos[guide.slug];
   const outing = outingDetails[guide.slug]?.[locale];
   const gallery = outingPhotos[guide.slug];
+  const visitPlan = visitPlans[guide.slug];
+  const visitCopy = visitPlan?.copy[locale];
+  const additionalQuestion = extraVisitQuestions[guide.slug]?.[locale];
+  const visitText = visitPlanLabels[locale];
+  const duration = visitPlan && `${visitPlan.minutes.join("–")} ${visitText.unit} (${visitText.excluded})`;
+  const questions = [
+    [copy.question, copy.answer],
+    ...(coastalCopy?.faq ?? []),
+    ...(outing ? [[outing[1], outing[2]]] : []),
+    ...(visitCopy ? [[visitCopy[1], visitCopy[2]]] : []),
+    ...(additionalQuestion ? [additionalQuestion] : []),
+  ];
   const steps = outing && copy.steps[1] === localCopy?.observation
     ? [copy.steps[0], outing[0], ...copy.steps.slice(2)]
     : copy.steps;
@@ -124,6 +137,7 @@ export default async function GuidePage(props: Props) {
             </a>
             <a href="#hours">{profile.schedule}</a>
           </div>
+          <p className="guide-hero-hours">{hours}</p>
         </div>
       </header>
       <div className="section guide-body">
@@ -158,6 +172,8 @@ export default async function GuidePage(props: Props) {
               <tr><th scope="row">{profile.type}</th><td>{plan.type}</td></tr>
               <tr><th scope="row">{profile.base}</th><td>{plan.baseName}</td></tr>
               <tr><th scope="row">{labels.access}</th><td>{copy.access}</td></tr>
+              {duration && <tr><th scope="row">{visitText.duration}</th><td>{duration}</td></tr>}
+              {visitCopy && <tr><th scope="row">{visitText.highlight}</th><td><a href="#experience">{visitText.experience}</a></td></tr>}
               {management && <tr><th scope="row">{siteManagement ? details.management : profile.operator}</th><td><a href={managementSource}>{managementName}</a></td></tr>}
             </tbody>
           </table>
@@ -174,12 +190,18 @@ export default async function GuidePage(props: Props) {
         <section>
           <h2>{details.travel}</h2>
           <p>{transport}</p>
-          {outing && <p><a href={map}>{labels.map} · {copy.title}</a></p>}
+          <p><a href={map}>{labels.map} · {copy.title}</a></p>
         </section>
         {heritage && (!outing || !management) && (
           <section>
             <h2>{extra.heritage}</h2>
             <p>{heritage}</p>
+          </section>
+        )}
+        {visitCopy && (
+          <section id="experience">
+            <h2>{visitText.experience}</h2>
+            <p>{visitCopy[0]}</p>
           </section>
         )}
         <section>
@@ -190,18 +212,6 @@ export default async function GuidePage(props: Props) {
         <section>
           <h2>{profile.rules}</h2>
           <p>{rules} {guide.slug === "tucacas-beaches" && <a href={bridgeSource}>Prensa Punto Fijo</a>}</p>
-        </section>
-        <section>
-          <h2>{labels.faq}</h2>
-          <p><strong>{copy.question}</strong></p>
-          <p>{copy.answer}</p>
-          {coastalCopy?.faq.map(([question, answer]) => (
-            <div key={question}>
-              <h3>{question}</h3>
-              <p>{answer}</p>
-            </div>
-          ))}
-          {outing && <div><h3>{outing[1]}</h3><p>{outing[2]}</p></div>}
         </section>
         <section>
           <h2>{extra.photo}</h2>
@@ -216,6 +226,15 @@ export default async function GuidePage(props: Props) {
         <section>
           <h2>{profile.stay}</h2>
           <p>{plan.stay}</p>
+        </section>
+        <section id="faq">
+          <h2>{labels.faq}</h2>
+          {questions.map(([question, answer]) => (
+            <div key={question}>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))}
         </section>
         <section id="reviews">
           <h2>{details.reviews}</h2>

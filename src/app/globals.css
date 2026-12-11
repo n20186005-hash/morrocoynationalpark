@@ -1340,3 +1340,11 @@ body {
   margin-top: 0.35rem;
   color: var(--color-stone);
 }
+
+.guide-hero-hours {
+  max-width: 42rem;
+  margin-top: 0.9rem;
+  color: #fff;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
