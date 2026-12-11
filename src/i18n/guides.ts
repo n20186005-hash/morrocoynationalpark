@@ -1,3 +1,5 @@
+import { corridorGuides } from "./corridor-guides";
+import { coastalGuides } from "./coastal-guides";
 import { nearbyGuides } from "./nearby-guides";
 
 export const languages = ["es", "en", "zh"] as const;
@@ -17,7 +19,7 @@ export const guideLabels = {
 
 const parkSource = "https://www.inparques.gob.ve/Parques%20Nacionales/morrocoy.html";
 
-export const guides = [
+export const originalGuides = [
   {
     slug: "tucacas-beaches" as const,
     mapQuery: "Playa Punta Brava, Tucacas, Falcón, Venezuela",
@@ -205,6 +207,8 @@ export const guides = [
   },
   ...nearbyGuides,
 ];
+
+export const guides = [...originalGuides, ...coastalGuides, ...corridorGuides];
 
 export const parkManagement = {
   es: "El Instituto Nacional de Parques (INPARQUES) gestiona el Parque Nacional Morrocoy. Consulta sus avisos para conocer las condiciones de acceso a las áreas protegidas.",

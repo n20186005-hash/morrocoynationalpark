@@ -5,7 +5,7 @@ import { LangProvider, useLang } from "@/components/LangProvider";
 import Link from "next/link";
 import { ui } from "@/i18n/ui";
 import { nearbyLabels } from "@/i18n/nearby-guides";
-import { guides } from "@/i18n/guides";
+import { originalGuides } from "@/i18n/guides";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const MAPS_URL = "https://maps.app.goo.gl/f2iQdFCmohQUGbZLA";
@@ -44,7 +44,7 @@ function Nav() {
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "2rem" }}>
         <div className="nav-links">
-          <a href="#explore">{nearbyLabels[locale].nearby}</a>
+          <Link href={`/${locale}/nearby`}>{nearbyLabels[locale].nearby}</Link>
           <a href="#about">{t.nav.about}</a>
           <a href="#visiting">{t.nav.visiting}</a>
           <a href="#transportation">{t.nav.transportation}</a>
@@ -77,7 +77,7 @@ function Hero() {
             <path d="M7 17L17 7M17 7H7M17 7V17" />
           </svg>
         </a>
-        <a href="#explore" className="hero-nearby">{nearbyLabels[locale].nearby}</a>
+        <Link href={`/${locale}/nearby`} className="hero-nearby">{nearbyLabels[locale].nearby}</Link>
       </div>
       <div className="hero-meta">
         <div className="hero-rating">4.7</div>
@@ -135,7 +135,7 @@ function ExploreGuides() {
       <h2 className="section-title">{nearbyLabels[locale].nearby}</h2>
       <div className="section-divider" />
       <div className="transport-grid">
-        {guides.map(({ slug, copy }) => (
+        {originalGuides.map(({ slug, copy }) => (
           <article className="transport-card" key={slug}>
             <h3 className="transport-title">
               <Link href={`/${locale}/explore/${slug}`}>{copy[locale].title}</Link>
